@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+
+{% block title %}Curiosity Engine - Detective Mode{% endblock %}
+
+{% block content %}
+<div class="container-fluid detective-mode">
+    <div class="row">
+        <!-- Left Column: Case File -->
+        <div class="col-md-4">
+            <div class="case-file-container">
+                <h2 class="case-file-title"><i class="fas fa-folder-open me-2"></i>Case File</h2>
+                
+                <div class="accordion" id="caseFileAccordion">
+                    <!-- Case Status -->
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingStatus">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseStatus" aria-expanded="true" aria-controls="collapseStatus">
+                                <i class="fas fa-clipboard-list me-2"></i>Case Status
+                            </button>
+                        </h2>
+                        <div id="collapseStatus" class="accordion-collapse collapse show" aria-labelledby="headingStatus" data-bs-parent="#caseFileAccordion">
+                            <div class="accordion-body">
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item"><strong>Difficulty:</strong> <span id="difficulty">{{ story_state.difficulty|title }}</span></li>
+                                    <li class="list-group-item"><strong>Turn:</strong> <span id="turn-counter">{{ story_state.turn_counter }}</span></li>
+                                    <li class="list-group-item"><strong>Hints Used:</strong> <span id="hint-counter">{{ story_state.hint_counter }}</span></li>
+                                    <li class="list-group-item"><strong>Plot Complexity:</strong> <span id="plot-complexity">{{ story_state.plot_complexity }}</span></li>
+                                    <li class="list-group-item"><strong>Phase:</strong> <span id="phase">{{ story_state.master_sequence_name|title }} - Stage {{ story_state.master_arc_stage }}</span></li>
+                                    <li class="list-group-item"><strong>AI Focus:</strong> <span id="cognitive-focus">{{ story_state.cognitive_focus|title }}</span></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Inventory -->
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingInventory">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseInventory" aria-expanded="false" aria-controls="collapseInventory">
+                                <i class="fas fa-briefcase me-2"></i>Inventory
+                            </button>
+                        </h2>
+                        <div id="collapseInventory" class="accordion-collapse collapse" aria-labelledby="headingInventory" data-bs-parent="#caseFileAccordion">
+                            <div class="accordion-body">
+                                <ul class="list-group list-group-flush" id="inventory-list">
+                                    {% for item in story_state.inventory %}
+                                        <li class="list-group-item">{{ item }}</li>
+                                    {% empty %}
+                                        <li class="list-group-item">Your inventory is empty.</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Characters -->
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingCharacters">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseCharacters" aria-expanded="false" aria-controls="collapseCharacters">
+                                <i class="fas fa-users me-2"></i>Characters
+                            </button>
+                        </h2>
+                        <div id="collapseCharacters" class="accordion-collapse collapse" aria-labelledby="headingCharacters" data-bs-parent="#caseFileAccordion">
+                            <div class="accordion-body">
+                                <ul class="list-group list-group-flush" id="characters-list">
+                                    {% for character in story_state.characters %}
+                                        <li class="list-group-item"><strong>{{ character.name }}</strong>: {{ character.mood }}</li>
+                                    {% empty %}
+                                        <li class="list-group-item">No characters present.</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Investigation -->
+        <div class="col-md-8">
+            <div class="investigation-area">
+                <!-- Scene -->
+                <div class="scene-container card">
+                    <div class="card-header"><i class="fas fa-map-marker-alt me-2"></i>Scene</div>
+                    <div class="card-body">
+                        <p><strong>Location:</strong> <span id="scene-location">{{ story_state.scene_data.location }}</span></p>
+                        <p id="scene-description">{{ story_state.scene_data.detailed_description }}</p>
+                        <hr>
+                        <h5><i class="fas fa-search me-2"></i>Evidence:</h5>
+                        <ul class="list-group list-group-flush" id="evidence-list">
+                            {% for item in story_state.scene_data.evidence %}
+                                <li class="list-group-item">{{ item }}</li>
+                            {% empty %}
+                                <li class="list-group-item">No evidence found at this scene.</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Conversation History -->
+                <div class="conversation-history" id="conversation-history" style="height: 400px; overflow-y: auto;">
+                    {% for message in conversation %}
+                        <div class="message {{ message.role }}">
+                            <div class="message-bubble">
+                                <strong>{{ message.role|title }}:</strong>
+                                <p>{{ message.content|linebreaksbr }}</p>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                {% if socratic_hint %}
+                    <div class="message assistant">
+                        <div class="message-bubble">
+                            <strong><i class="fas fa-lightbulb me-2"></i>Hint:</strong>
+                            <p>{{ socratic_hint }}</p>
+                        </div>
+                    </div>
+                {% endif %}
+
+                {% if challenge %}
+                    <div class="message assistant">
+                         <div class="message-bubble">
+                            <strong><i class="fas fa-exclamation-triangle me-2"></i>Challenge:</strong>
+                           <p>{{ challenge }}</p>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <div id="typing-indicator" class="message assistant" style="display: none;">
+                     <div class="message-bubble">
+                        <strong>AI:</strong> <span class="typing-dots"><span>.</span><span>.</span><span>.</span></span>
+                    </div>
+                </div>
+
+                <div id="choices-container" class="mb-3"></div>
+
+                <!-- Input Form -->
+                <form class="answer-form mt-4" method="post" action="{% url 'story_home' %}">
+                    {% csrf_token %}
+                    <div class="input-group">
+                        <input type="text" name="answer" class="form-control form-control-lg" placeholder="What do you do next, detective?">
+                        <button type="submit" class="btn btn-primary btn-lg"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Information Modal -->
+<div class="modal fade" id="infoModal" tabindex="-1" aria-labelledby="infoModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="infoModalLabel">Modal title</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" id="infoModalBody">
+        ...
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

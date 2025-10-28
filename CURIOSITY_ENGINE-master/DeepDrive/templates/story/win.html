@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block title %}You Win!{% endblock %}
+
+{% block content %}
+<div class="story-container text-center">
+    <h1 class="display-1 text-success"><i class="fas fa-trophy"></i></h1>
+    <h1 class="text-success">Case Closed!</h1>
+    <p class="lead">You've successfully solved the mystery. Your sharp intellect and keen observations have brought a criminal to justice.</p>
+    <hr class="my-4">
+    <p>Thanks to your brilliant detective work, the culprit has been apprehended and the stolen item recovered.</p>
+    <a href="{% url 'start_story' %}" class="btn btn-primary btn-lg mt-3">Play Another Case</a>
+</div>
+{% endblock %}

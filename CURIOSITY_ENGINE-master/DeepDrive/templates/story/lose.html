@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block title %}You Lose!{% endblock %}
+
+{% block content %}
+<div class="story-container text-center">
+    <h1 class="display-1 text-danger"><i class="fas fa-times-circle"></i></h1>
+    <h1 class="text-danger">Case Unsolved</h1>
+    <p class="lead">Despite your efforts, the trail has gone cold. The culprit slipped through your fingers.</p>
+    <hr class="my-4">
+    <p>The mystery remains, and justice has not been served. Don't be discouraged, every detective faces a tough case now and then.</p>
+    <a href="{% url 'start_story' %}" class="btn btn-primary btn-lg mt-3">Try Another Case</a>
+</div>
+{% endblock %}
